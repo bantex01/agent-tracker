@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1a1a2e">
+<title>Agent Tracker</title>
+<style>
+  :root {
+    --bg: #1a1a2e;
+    --card: #16213e;
+    --card-hover: #1e2b4d;
+    --text: #e0e0e0;
+    --muted: #8892b0;
+    --green: #00d47e;
+    --amber: #f5a623;
+    --red: #ff4757;
+    --bar-bg: #2d2d44;
+    --border: #2d2d44;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 15px;
+    line-height: 1.4;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+  body { padding: 0 14px 40px; }
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: rgba(26,26,46,0.92);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    padding: 16px 0 12px;
+    margin-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  h1 { font-size: 20px; font-weight: 700; letter-spacing: -0.3px; }
+  .refresh-btn {
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 8px 14px;
+    font-size: 14px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    min-height: 44px;
+  }
+  .refresh-btn:active { background: var(--card-hover); }
+  .refresh-btn svg { width: 16px; height: 16px; }
+  .last-updated {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+  .summary-pills {
+    display: flex;
+    gap: 8px;
+    margin: 10px 0 14px;
+    flex-wrap: wrap;
+  }
+  .pill {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 6px 12px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .pill strong { color: var(--text); }
+  .agent-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 10px;
+    overflow: hidden;
+    transition: transform 0.08s ease;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .agent-card:active { transform: scale(0.995); }
+  .agent-header {
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .agent-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .agent-name {
+    font-weight: 700;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .agent-name .emoji { font-size: 18px; line-height: 1; }
+  .agent-model {
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 500;
+  }
+  .bar-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .bar-track {
+    flex: 1;
+    height: 10px;
+    background: var(--bar-bg);
+    border-radius: 5px;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 5px;
+    transition: width 0.3s ease;
+  }
+  .bar-pct {
+    font-size: 14px;
+    font-weight: 700;
+    min-width: 36px;
+    text-align: right;
+  }
+  .meta-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .meta-row .badge {
+    background: rgba(255,71,87,0.15);
+    color: var(--red);
+    border: 1px solid rgba(255,71,87,0.3);
+    border-radius: 6px;
+    padding: 2px 6px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .sessions-list {
+    display: none;
+    border-top: 1px solid var(--border);
+    padding: 8px 16px 12px;
+  }
+  .sessions-list.open { display: block; }
+  .session-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(45,45,68,0.5);
+    font-size: 13px;
+  }
+  .session-row:last-child { border-bottom: none; }
+  .session-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+    min-width: 0;
+  }
+  .session-icon { font-size: 14px; line-height: 1; flex-shrink: 0; }
+  .session-label {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .session-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+    margin-left: 8px;
+  }
+  .session-pct {
+    font-weight: 700;
+    min-width: 32px;
+    text-align: right;
+  }
+  .session-tokens {
+    color: var(--muted);
+    font-size: 12px;
+    min-width: 68px;
+    text-align: right;
+  }
+  .session-age {
+    color: var(--muted);
+    font-size: 12px;
+    min-width: 34px;
+    text-align: right;
+  }
+  .warn-badge {
+    display: inline-block;
+    background: rgba(245,166,35,0.15);
+    color: var(--amber);
+    border: 1px solid rgba(245,166,35,0.3);
+    border-radius: 4px;
+    padding: 1px 5px;
+    font-size: 10px;
+    font-weight: 700;
+    margin-left: 4px;
+  }
+  .empty-state {
+    text-align: center;
+    color: var(--muted);
+    padding: 40px 20px;
+    font-size: 14px;
+  }
+  .error-banner {
+    background: rgba(255,71,87,0.12);
+    border: 1px solid rgba(255,71,87,0.25);
+    color: var(--red);
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    margin-bottom: 12px;
+    font-size: 13px;
+  }
+  .expand-hint {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .c-green { color: var(--green); }
+  .c-amber { color: var(--amber); }
+  .c-red   { color: var(--red); }
+  .bg-green { background: var(--green); }
+  .bg-amber { background: var(--amber); }
+  .bg-red   { background: var(--red); }
+  .spin { animation: spin 0.6s linear infinite; }
+  @keyframes spin { 100% { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+<header>
+  <div class="header-row">
+    <h1>🤖 Agent Tracker</h1>
+    <button class="refresh-btn" id="refreshBtn" onclick="manualRefresh()">
+      <svg id="refreshIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+      Refresh
+    </button>
+  </div>
+  <div class="last-updated" id="lastUpdated">—</div>
+</header>
+
+<div class="summary-pills" id="summaryPills"></div>
+<div id="app"></div>
+
+<script>
+(function() {
+  var POLL_MS = 60000;
+  var pollTimer = null;
+  var expandedAgents = {};
+  var lastStatusData = null;
+  var lastCronsData = null;
+
+  function fmtK(n) {
+    if (n == null) return '\u2014';
+    if (n >= 1000000) return (n/1000000).toFixed(1) + 'M';
+    if (n >= 1000) return Math.round(n/1000) + 'k';
+    return String(n);
+  }
+
+  function relAge(ms) {
+    var s = Math.floor(ms / 1000);
+    if (s < 60) return s + 's';
+    var m = Math.floor(s / 60);
+    if (m < 60) return m + 'm';
+    var h = Math.floor(m / 60);
+    if (h < 24) return h + 'h';
+    var d = Math.floor(h / 24);
+    return d + 'd';
+  }
+
+  function pctColor(pct) {
+    if (pct == null) return 'c-green';
+    if (pct >= 60) return 'c-red';
+    if (pct >= 40) return 'c-amber';
+    return 'c-green';
+  }
+  function pctBg(pct) {
+    if (pct == null) return 'bg-green';
+    if (pct >= 60) return 'bg-red';
+    if (pct >= 40) return 'bg-amber';
+    return 'bg-green';
+  }
+
+  function parseSessionKey(key, crons) {
+    var parts = key.split(':');
+    if (parts.length < 3) return { icon: '\u2753', label: key };
+    var type = parts[2];
+    if (type === 'slack') {
+      var subtype = parts[3];
+      if (subtype === 'direct') return { icon: '\uD83D\uDCAC', label: 'Slack DM' };
+      if (subtype === 'channel') return { icon: '\uD83D\uDCAC', label: 'Slack Channel' };
+      return { icon: '\uD83D\uDCAC', label: 'Slack' };
+    }
+    if (type === 'cron') {
+      var cronId = parts[3];
+      var name = (crons && crons[cronId]) ? crons[cronId] : 'Cron';
+      return { icon: '\uD83D\uDD50', label: name };
+    }
+    if (type === 'main') return { icon: '\uD83C\uDFE0', label: 'Main session' };
+    if (type === 'webchat') return { icon: '\uD83C\uDF10', label: 'Webchat' };
+    if (type === 'subagent') return { icon: '\u2699\uFE0F', label: 'Subagent' };
+    if (type === 'acp') return { icon: '\uD83D\uDD0C', label: 'ACP' };
+    return { icon: '\u2753', label: type };
+  }
+
+  function dedupeSessions(sessions) {
+    var seen = {};
+    var out = [];
+    for (var i = 0; i < sessions.length; i++) {
+      var s = sessions[i];
+      var key = s.key || '';
+      var base = key.indexOf(':run:') >= 0 ? key.split(':run:')[0] : key;
+      if (seen[base]) continue;
+      seen[base] = true;
+      out.push(s);
+    }
+    return out;
+  }
+
+  function agentMaxPct(sessions) {
+    var max = 0;
+    for (var i = 0; i < sessions.length; i++) {
+      var s = sessions[i];
+      // Skip cron sessions for top-level % — they're isolated one-shots
+      // whose context % only matters while running
+      var key = s.key || '';
+      var type = key.split(':')[2];
+      if (type === 'cron') continue;
+      var p = s.percentUsed;
+      if (p != null && p > max) max = p;
+    }
+    return max;
+  }
+
+  function agentActiveCount(sessions) {
+    var count = 0;
+    for (var i = 0; i < sessions.length; i++) {
+      var age = sessions[i].age;
+      if (age != null && age < 300000) count++;
+    }
+    return count;
+  }
+
+  function escapeHtml(str) {
+    if (str == null) return '';
+    return String(str)
+      .replace(/&/g, '\u0026amp;')
+      .replace(/</g, '\u0026lt;')
+      .replace(/>/g, '\u0026gt;')
+      .replace(/"/g, '\u0026quot;');
+  }
+
+  function render(statusData, cronsData) {
+    var app = document.getElementById('app');
+    var pills = document.getElementById('summaryPills');
+    if (statusData && statusData.error) {
+      app.innerHTML = '\u003cdiv class="error-banner"\u003e' + escapeHtml(statusData.error) + '\u003c/div\u003e';
+      pills.innerHTML = '';
+      return;
+    }
+    if (!statusData) {
+      app.innerHTML = '\u003cdiv class="empty-state"\u003eLoading...\u003c/div\u003e';
+      return;
+    }
+
+    var byAgent = (statusData.sessions && statusData.sessions.byAgent) || [];
+    var runtime = statusData.runtimeVersion || '';
+    var tasks = statusData.tasks || {};
+
+    var totalAgents = byAgent.length;
+    var totalSessions = 0;
+    for (var i = 0; i < byAgent.length; i++) totalSessions += (byAgent[i].count || 0);
+    var activeTasks = tasks.active || 0;
+    pills.innerHTML = '' +
+      '\u003cdiv class="pill"\u003e\u003cstrong\u003e' + totalAgents + '\u003c/strong\u003e agents\u003c/div\u003e' +
+      '\u003cdiv class="pill"\u003e\u003cstrong\u003e' + totalSessions + '\u003c/strong\u003e sessions\u003c/div\u003e' +
+      '\u003cdiv class="pill"\u003e\u003cstrong\u003e' + activeTasks + '\u003c/strong\u003e active tasks\u003c/div\u003e' +
+      (runtime ? '\u003cdiv class="pill"\u003e' + escapeHtml(runtime) + '\u003c/div\u003e' : '');
+
+    if (!byAgent.length) {
+      app.innerHTML = '\u003cdiv class="empty-state"\u003eNo agents found.\u003c/div\u003e';
+      return;
+    }
+
+    var agents = byAgent.slice().sort(function(a, b) {
+      var ap = agentMaxPct(a.recent || []);
+      var bp = agentMaxPct(b.recent || []);
+      if (bp !== ap) return bp - ap;
+      return (a.agentId || '').localeCompare(b.agentId || '');
+    });
+
+    var html = '';
+    for (var i = 0; i < agents.length; i++) {
+      var agent = agents[i];
+      var name = escapeHtml(agent.agentId || 'unknown');
+      var sessions = dedupeSessions(agent.recent || []);
+      var maxPct = agentMaxPct(sessions);
+      var active = agentActiveCount(sessions);
+      var total = agent.count || sessions.length;
+      var lastAge = sessions[0] && sessions[0].age != null ? relAge(sessions[0].age) : '\u2014';
+      var model = sessions[0] && sessions[0].model ? sessions[0].model : '';
+      var isExpanded = !!expandedAgents[name];
+      var colClass = pctColor(maxPct);
+      var bgClass = pctBg(maxPct);
+      var barWidth = maxPct != null ? maxPct + '%' : '0%';
+      var pctText = maxPct != null ? maxPct + '%' : '\u2014';
+      var warningBadge = maxPct >= 80 ? '\u003cspan class="badge"\u003eHIGH\u003c/span\u003e' : '';
+
+      html += '\u003cdiv class="agent-card" data-agent="' + name + '" onclick="toggleAgent(\'' + name + '\')"\u003e' +
+        '\u003cdiv class="agent-header"\u003e' +
+          '\u003cdiv class="agent-top"\u003e' +
+            '\u003cdiv class="agent-name"\u003e\u003cspan class="emoji"\u003e\uD83E\uDD16\u003c/span\u003e ' + name + '\u003c/div\u003e' +
+            '\u003cdiv class="agent-model"\u003e' + escapeHtml(model) + '\u003c/div\u003e' +
+          '\u003c/div\u003e' +
+          '\u003cdiv class="bar-row"\u003e' +
+            '\u003cdiv class="bar-track"\u003e\u003cdiv class="bar-fill ' + bgClass + '" style="width:' + barWidth + '"\u003e\u003c/div\u003e\u003c/div\u003e' +
+            '\u003cdiv class="bar-pct ' + colClass + '"\u003e' + pctText + '\u003c/div\u003e' +
+          '\u003c/div\u003e' +
+          '\u003cdiv class="meta-row"\u003e' +
+            '\u003cspan\u003e' + active + ' active / ' + total + ' sessions \u00b7 Last: ' + lastAge + '\u003c/span\u003e' +
+            warningBadge +
+          '\u003c/div\u003e' +
+          '\u003cdiv class="expand-hint"\u003e' + (isExpanded ? 'Tap to collapse' : 'Tap to expand sessions') + '\u003c/div\u003e' +
+        '\u003c/div\u003e' +
+        '\u003cdiv class="sessions-list ' + (isExpanded ? 'open' : '') + '"\u003e';
+
+      for (var j = 0; j < sessions.length; j++) {
+        var s = sessions[j];
+        var info = parseSessionKey(s.key || '', cronsData);
+        var spct = s.percentUsed != null ? s.percentUsed + '%' : '\u2014';
+        var scol = pctColor(s.percentUsed);
+        var sage = s.age != null ? relAge(s.age) : '\u2014';
+        var tok = (s.totalTokens != null && s.contextTokens != null)
+          ? fmtK(s.totalTokens) + '/' + fmtK(s.contextTokens)
+          : '\u2014';
+        var warn = (s.abortedLastRun || (s.percentUsed != null && s.percentUsed >= 80))
+          ? '\u003cspan class="warn-badge"\u003e!\u003c/span\u003e'
+          : '';
+        html += '\u003cdiv class="session-row"\u003e' +
+          '\u003cdiv class="session-left"\u003e' +
+            '\u003cspan class="session-icon"\u003e' + info.icon + '\u003c/span\u003e' +
+            '\u003cspan class="session-label"\u003e' + escapeHtml(info.label) + warn + '\u003c/span\u003e' +
+          '\u003c/div\u003e' +
+          '\u003cdiv class="session-right"\u003e' +
+            '\u003cspan class="session-pct ' + scol + '"\u003e' + spct + '\u003c/span\u003e' +
+            '\u003cspan class="session-tokens"\u003e' + tok + '\u003c/span\u003e' +
+            '\u003cspan class="session-age"\u003e' + sage + '\u003c/span\u003e' +
+          '\u003c/div\u003e' +
+        '\u003c/div\u003e';
+      }
+
+      html += '\u003c/div\u003e\u003c/div\u003e';
+    }
+    app.innerHTML = html;
+  }
+
+  var isRefreshing = false;
+  window.manualRefresh = function() { load(true); };
+  window.toggleAgent = function(name) {
+    expandedAgents[name] = !expandedAgents[name];
+    if (lastStatusData) render(lastStatusData, lastCronsData);
+  };
+
+  async function load(force) {
+    if (isRefreshing) return;
+    isRefreshing = true;
+    var icon = document.getElementById('refreshIcon');
+    if (icon) icon.classList.add('spin');
+    try {
+      var [statusRes, cronsRes] = await Promise.all([
+        fetch('/api/status' + (force ? '?refresh=1' : '')),
+        fetch('/api/crons')
+      ]);
+      var statusData = await statusRes.json();
+      var cronsData = await cronsRes.json();
+      lastStatusData = statusData;
+      lastCronsData = cronsData;
+      render(statusData, cronsData);
+      var now = new Date();
+      document.getElementById('lastUpdated').textContent =
+        'Updated ' + now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    } catch (e) {
+      document.getElementById('app').innerHTML =
+        '\u003cdiv class="error-banner"\u003eFailed to load: ' + escapeHtml(e.message) + '\u003c/div\u003e';
+    } finally {
+      isRefreshing = false;
+      if (icon) icon.classList.remove('spin');
+    }
+  }
+
+  // Initial load
+  load(true);
+  // Auto-poll
+  pollTimer = setInterval(function() { load(false); }, POLL_MS);
+})();
+</script>
+</body>
+</html>
