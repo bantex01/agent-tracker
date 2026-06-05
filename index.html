@@ -246,11 +246,269 @@
   .c-green { color: var(--green); }
   .c-amber { color: var(--amber); }
   .c-red   { color: var(--red); }
+  .c-muted { color: var(--muted); }
   .bg-green { background: var(--green); }
   .bg-amber { background: var(--amber); }
   .bg-red   { background: var(--red); }
+  .bg-muted { background: var(--muted); }
   .spin { animation: spin 0.6s linear infinite; }
   @keyframes spin { 100% { transform: rotate(360deg); } }
+
+  /* === Cron Jobs section === */
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 24px 0 10px;
+  }
+  .section-header h2 {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.2px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-count {
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 500;
+  }
+  .filter-tabs {
+    display: flex;
+    gap: 6px;
+    margin: 8px 0 12px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .filter-tabs::-webkit-scrollbar { display: none; }
+  .filter-tab {
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    border-radius: 20px;
+    padding: 7px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    min-height: 32px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .filter-tab.active {
+    background: var(--card-hover);
+    color: var(--text);
+    border-color: var(--muted);
+  }
+  .filter-tab .tab-count {
+    background: rgba(255,255,255,0.08);
+    border-radius: 10px;
+    padding: 1px 6px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .filter-tab.active .tab-count { color: var(--text); }
+  .filter-tab.errors-tab.active {
+    color: var(--red);
+    border-color: var(--red);
+  }
+  .filter-tab.errors-tab .tab-count {
+    background: rgba(255,71,87,0.2);
+    color: var(--red);
+  }
+  .agent-select-wrap {
+    margin: 8px 0 12px;
+  }
+  .agent-select {
+    width: 100%;
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 14px;
+    font-family: inherit;
+    -webkit-appearance: none;
+    appearance: none;
+    min-height: 44px;
+  }
+
+  .cron-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 8px;
+    overflow: hidden;
+    position: relative;
+  }
+  .cron-card.status-ok    { border-left-color: var(--green); }
+  .cron-card.status-error { border-left-color: var(--red); }
+  .cron-card.status-never { border-left-color: var(--muted); }
+  .cron-card.status-disabled { border-left-color: var(--border); opacity: 0.65; }
+
+  .cron-card.status-error { background: rgba(255,71,87,0.06); }
+
+  .cron-body {
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .cron-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .cron-name {
+    font-weight: 700;
+    font-size: 15px;
+    line-height: 1.3;
+    flex: 1;
+    min-width: 0;
+  }
+  .cron-badges {
+    display: flex;
+    gap: 4px;
+    flex-shrink: 0;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    border-radius: 6px;
+    padding: 2px 7px;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    border: 1px solid transparent;
+    white-space: nowrap;
+  }
+  .status-badge.ok {
+    background: rgba(0,212,126,0.15);
+    color: var(--green);
+    border-color: rgba(0,212,126,0.3);
+  }
+  .status-badge.error {
+    background: rgba(255,71,87,0.2);
+    color: var(--red);
+    border-color: rgba(255,71,87,0.4);
+  }
+  .status-badge.never {
+    background: rgba(136,146,176,0.15);
+    color: var(--muted);
+    border-color: rgba(136,146,176,0.3);
+  }
+  .status-badge.disabled {
+    background: rgba(136,146,176,0.15);
+    color: var(--muted);
+    border-color: rgba(136,146,176,0.3);
+  }
+  .status-badge .dot {
+    width: 6px; height: 6px; border-radius: 50%;
+  }
+  .status-badge.ok .dot    { background: var(--green); }
+  .status-badge.error .dot { background: var(--red); }
+  .status-badge.never .dot { background: var(--muted); }
+  .status-badge.disabled .dot { background: var(--muted); }
+
+  .cron-agent-line {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .cron-agent-line .agent-tag {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .cron-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px 12px;
+    font-size: 12px;
+  }
+  .cron-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+  .cron-cell-label {
+    color: var(--muted);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    font-weight: 600;
+  }
+  .cron-cell-value {
+    color: var(--text);
+    font-weight: 600;
+  }
+  .cron-cell-value.now { color: var(--amber); }
+  .cron-cell-value.overdue { color: var(--red); }
+
+  .cron-error {
+    background: rgba(255,71,87,0.1);
+    border: 1px solid rgba(255,71,87,0.25);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 12px;
+    color: var(--red);
+    line-height: 1.4;
+    word-break: break-word;
+  }
+  .cron-error .err-reason {
+    display: inline-block;
+    background: rgba(255,71,87,0.2);
+    color: var(--red);
+    border-radius: 4px;
+    padding: 1px 5px;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    margin-right: 6px;
+    letter-spacing: 0.3px;
+  }
+  .cron-error .err-streak {
+    display: block;
+    margin-top: 4px;
+    font-size: 11px;
+    color: var(--amber);
+    font-weight: 600;
+  }
+  .cron-error-detail {
+    display: none;
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px solid rgba(255,71,87,0.2);
+    color: var(--red);
+    font-size: 11px;
+    line-height: 1.4;
+    white-space: pre-wrap;
+  }
+  .cron-error-detail.open { display: block; }
+  .cron-error-toggle {
+    margin-top: 4px;
+    color: var(--red);
+    font-size: 11px;
+    text-decoration: underline;
+    cursor: pointer;
+    background: none;
+    border: none;
+    padding: 0;
+    font-family: inherit;
+  }
 </style>
 </head>
 <body>
@@ -267,14 +525,17 @@
 
 <div class="summary-pills" id="summaryPills"></div>
 <div id="app"></div>
+<div id="cronSection"></div>
 
 <script>
 (function() {
   var POLL_MS = 60000;
   var pollTimer = null;
   var expandedAgents = {};
+  var expandedCronErrors = {};
   var lastStatusData = null;
   var lastCronsData = null;
+  var currentCronFilter = { mode: 'all', agent: null };
 
   function fmtK(n) {
     if (n == null) return '\u2014';
@@ -294,6 +555,20 @@
     return d + 'd';
   }
 
+  function relFuture(ms) {
+    if (ms < 0) return 'overdue';
+    var s = Math.floor(ms / 1000);
+    if (s < 60) return 'in ' + s + 's';
+    var m = Math.floor(s / 60);
+    if (m < 60) return 'in ' + m + 'm';
+    var h = Math.floor(m / 60);
+    var remM = m - h * 60;
+    if (h < 24) return remM > 0 ? 'in ' + h + 'h ' + remM + 'm' : 'in ' + h + 'h';
+    var d = Math.floor(h / 24);
+    var remH = h - d * 24;
+    return remH > 0 ? 'in ' + d + 'd ' + remH + 'h' : 'in ' + d + 'd';
+  }
+
   function pctColor(pct) {
     if (pct == null) return 'c-green';
     if (pct >= 60) return 'c-red';
@@ -305,6 +580,134 @@
     if (pct >= 60) return 'bg-red';
     if (pct >= 40) return 'bg-amber';
     return 'bg-green';
+  }
+
+  // === Cron expression humanizer ===
+  // Handles standard 5-field cron expressions and "at" kind.
+  function humanCron(expr) {
+    if (!expr) return '';
+    var parts = expr.trim().split(/\s+/);
+    if (parts.length !== 5) return expr;
+    var min = parts[0], hour = parts[1], dom = parts[2], mon = parts[3], dow = parts[4];
+
+    function isStar(s) { return s === '*'; }
+    function pad2(n) { return n < 10 ? '0' + n : '' + n; }
+
+    function describeTime() {
+      if (isStar(min) && isStar(hour)) return 'every minute';
+      if (min.match(/^\*\/\d+$/)) {
+        var mStep = parseInt(min.split('/')[1], 10);
+        if (mStep >= 60) return 'every hour';
+        if (isStar(hour)) return 'every ' + mStep + ' min';
+        return 'every ' + mStep + ' min past ' + hour;
+      }
+      if (hour.indexOf('*/') === 0) {
+        var hStep = parseInt(hour.split('/')[1], 10);
+        if (isStar(min) || min === '0') return 'every ' + hStep + 'h';
+      }
+      // Hourly at a fixed minute: e.g. "20 * * * *" → every hour at :20
+      if (isStar(hour) && /^\d+$/.test(min)) {
+        return 'hourly at :' + pad2(parseInt(min, 10));
+      }
+      var h = parseInt(hour, 10);
+      var m = parseInt(min, 10);
+      if (isNaN(h) || isNaN(m)) {
+        // Fallback: maybe a list like "0,30"
+        return 'at ' + hour + ':' + pad2(parseInt(min, 10) || 0);
+      }
+      if (h === 0) return 'daily ' + pad2(m) + 'min past midnight';
+      var period = h >= 12 ? 'pm' : 'am';
+      var h12 = h % 12;
+      if (h12 === 0) h12 = 12;
+      if (m === 0) return 'daily ' + h12 + period;
+      return 'daily ' + h12 + ':' + pad2(m) + period;
+    }
+
+    function describeDow() {
+      var days = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+      if (isStar(dow) && isStar(dom)) return '';
+      if (!isStar(dow)) {
+        // Single number → single day name
+        if (/^\d+$/.test(dow)) {
+          var di = parseInt(dow, 10);
+          if (di === 0 || di === 7) return 'Sun';
+          if (di >= 1 && di <= 6) return days[di];
+        }
+        // Range
+        if (dow.indexOf('-') >= 0) {
+          var pair = dow.split('-');
+          var a = parseInt(pair[0], 10), b = parseInt(pair[1], 10);
+          if (!isNaN(a) && !isNaN(b)) {
+            if (b - a === 4) return 'weekdays';
+            if (a === 0 && b === 6) return 'every day';
+            return days[a] + '–' + days[b];
+          }
+        }
+        if (dow === '1-5') return 'weekdays';
+        if (dow === '6,0' || dow === '0,6' || dow === '0-6') return 'every day';
+        return 'dow ' + dow;
+      }
+      if (dow === '1-5') return 'weekdays';
+      if (dow === '6,0' || dow === '0,6') return 'weekends';
+      return '';
+    }
+
+    function describeMonDom() {
+      // Compress "1-7 6 *" → "first week of Jun"
+      var monthNames = ['','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      var monthDesc = '';
+      if (!isStar(mon) && mon.indexOf('-') < 0) {
+        var mn = parseInt(mon, 10);
+        if (!isNaN(mn) && mn >= 1 && mn <= 12) monthDesc = monthNames[mn];
+      } else if (mon.indexOf('-') >= 0) {
+        var mp = mon.split('-');
+        var ma = parseInt(mp[0], 10), mb = parseInt(mp[1], 10);
+        if (!isNaN(ma) && !isNaN(mb)) {
+          monthDesc = monthNames[ma] + '–' + monthNames[mb];
+        }
+      }
+      var domDesc = '';
+      if (!isStar(dom) && dom.indexOf('-') >= 0) {
+        var dp = dom.split('-');
+        var da = parseInt(dp[0], 10), db = parseInt(dp[1], 10);
+        if (!isNaN(da) && !isNaN(db)) {
+          if (da === 1 && db <= 7) domDesc = 'first week';
+          else if (da >= 24 && db >= 30) domDesc = 'last week';
+          else domDesc = 'days ' + da + '–' + db;
+        }
+      } else if (!isStar(dom)) {
+        domDesc = 'day ' + dom;
+      }
+      var parts2 = [];
+      if (domDesc) parts2.push(domDesc);
+      if (monthDesc) parts2.push('of ' + monthDesc);
+      return parts2.join(' ');
+    }
+
+    var t = describeTime();
+    var w = describeDow();
+    var md = describeMonDom();
+
+    if (!w && !md) return t;
+    if (w && !md) return t + ' · ' + w;
+    if (!w && md) return t + ' · ' + md;
+    return t + ' · ' + w + ' · ' + md;
+  }
+
+  function humanSchedule(sched) {
+    if (!sched) return '';
+    if (sched.kind === 'at') {
+      if (!sched.at) return 'one-time';
+      try {
+        var d = new Date(sched.at);
+        if (isNaN(d.getTime())) return sched.at;
+        return 'Once: ' + d.toLocaleString('en-GB', {
+          weekday: 'short', day: 'numeric', month: 'short',
+          hour: '2-digit', minute: '2-digit'
+        });
+      } catch (e) { return sched.at; }
+    }
+    return humanCron(sched.expr);
   }
 
   function parseSessionKey(key, crons) {
@@ -347,8 +750,6 @@
     var max = 0;
     for (var i = 0; i < sessions.length; i++) {
       var s = sessions[i];
-      // Skip cron sessions for top-level % — they're isolated one-shots
-      // whose context % only matters while running
       var key = s.key || '';
       var type = key.split(':')[2];
       if (type === 'cron') continue;
@@ -376,16 +777,29 @@
       .replace(/"/g, '\u0026quot;');
   }
 
+  // Build lookup map for agent session labels: { cronId: name }
+  function buildCronLookup(cronJobs) {
+    var lookup = {};
+    if (!Array.isArray(cronJobs)) return lookup;
+    for (var i = 0; i < cronJobs.length; i++) {
+      var j = cronJobs[i];
+      if (j && j.id) lookup[j.id] = j.name || 'Cron';
+    }
+    return lookup;
+  }
+
   function render(statusData, cronsData) {
     var app = document.getElementById('app');
     var pills = document.getElementById('summaryPills');
     if (statusData && statusData.error) {
       app.innerHTML = '\u003cdiv class="error-banner"\u003e' + escapeHtml(statusData.error) + '\u003c/div\u003e';
       pills.innerHTML = '';
+      renderCrons(cronsData);
       return;
     }
     if (!statusData) {
       app.innerHTML = '\u003cdiv class="empty-state"\u003eLoading...\u003c/div\u003e';
+      renderCrons(cronsData);
       return;
     }
 
@@ -405,79 +819,291 @@
 
     if (!byAgent.length) {
       app.innerHTML = '\u003cdiv class="empty-state"\u003eNo agents found.\u003c/div\u003e';
+    } else {
+      var agents = byAgent.slice().sort(function(a, b) {
+        var ap = agentMaxPct(a.recent || []);
+        var bp = agentMaxPct(b.recent || []);
+        if (bp !== ap) return bp - ap;
+        return (a.agentId || '').localeCompare(b.agentId || '');
+      });
+
+      var cronLookup = buildCronLookup(cronsData);
+
+      var html = '';
+      for (var i = 0; i < agents.length; i++) {
+        var agent = agents[i];
+        var name = escapeHtml(agent.agentId || 'unknown');
+        var sessions = dedupeSessions(agent.recent || []);
+        var maxPct = agentMaxPct(sessions);
+        var active = agentActiveCount(sessions);
+        var total = agent.count || sessions.length;
+        var lastAge = sessions[0] && sessions[0].age != null ? relAge(sessions[0].age) : '\u2014';
+        var model = sessions[0] && sessions[0].model ? sessions[0].model : '';
+        var isExpanded = !!expandedAgents[name];
+        var colClass = pctColor(maxPct);
+        var bgClass = pctBg(maxPct);
+        var barWidth = maxPct != null ? maxPct + '%' : '0%';
+        var pctText = maxPct != null ? maxPct + '%' : '\u2014';
+        var warningBadge = maxPct >= 80 ? '\u003cspan class="badge"\u003eHIGH\u003c/span\u003e' : '';
+
+        html += '\u003cdiv class="agent-card" data-agent="' + name + '" onclick="toggleAgent(\'' + name + '\')"\u003e' +
+          '\u003cdiv class="agent-header"\u003e' +
+            '\u003cdiv class="agent-top"\u003e' +
+              '\u003cdiv class="agent-name"\u003e\u003cspan class="emoji"\u003e\uD83E\uDD16\u003c/span\u003e ' + name + '\u003c/div\u003e' +
+              '\u003cdiv class="agent-model"\u003e' + escapeHtml(model) + '\u003c/div\u003e' +
+            '\u003c/div\u003e' +
+            '\u003cdiv class="bar-row"\u003e' +
+              '\u003cdiv class="bar-track"\u003e\u003cdiv class="bar-fill ' + bgClass + '" style="width:' + barWidth + '"\u003e\u003c/div\u003e\u003c/div\u003e' +
+              '\u003cdiv class="bar-pct ' + colClass + '"\u003e' + pctText + '\u003c/div\u003e' +
+            '\u003c/div\u003e' +
+            '\u003cdiv class="meta-row"\u003e' +
+              '\u003cspan\u003e' + active + ' active / ' + total + ' sessions \u00b7 Last: ' + lastAge + '\u003c/span\u003e' +
+              warningBadge +
+            '\u003c/div\u003e' +
+            '\u003cdiv class="expand-hint"\u003e' + (isExpanded ? 'Tap to collapse' : 'Tap to expand sessions') + '\u003c/div\u003e' +
+          '\u003c/div\u003e' +
+          '\u003cdiv class="sessions-list ' + (isExpanded ? 'open' : '') + '"\u003e';
+
+        for (var j = 0; j < sessions.length; j++) {
+          var s = sessions[j];
+          var info = parseSessionKey(s.key || '', cronLookup);
+          var spct = s.percentUsed != null ? s.percentUsed + '%' : '\u2014';
+          var scol = pctColor(s.percentUsed);
+          var sage = s.age != null ? relAge(s.age) : '\u2014';
+          var tok = (s.totalTokens != null && s.contextTokens != null)
+            ? fmtK(s.totalTokens) + '/' + fmtK(s.contextTokens)
+            : '\u2014';
+          var warn = (s.abortedLastRun || (s.percentUsed != null && s.percentUsed >= 80))
+            ? '\u003cspan class="warn-badge"\u003e!\u003c/span\u003e'
+            : '';
+          html += '\u003cdiv class="session-row"\u003e' +
+            '\u003cdiv class="session-left"\u003e' +
+              '\u003cspan class="session-icon"\u003e' + info.icon + '\u003c/span\u003e' +
+              '\u003cspan class="session-label"\u003e' + escapeHtml(info.label) + warn + '\u003c/span\u003e' +
+            '\u003c/div\u003e' +
+            '\u003cdiv class="session-right"\u003e' +
+              '\u003cspan class="session-pct ' + scol + '"\u003e' + spct + '\u003c/span\u003e' +
+              '\u003cspan class="session-tokens"\u003e' + tok + '\u003c/span\u003e' +
+              '\u003cspan class="session-age"\u003e' + sage + '\u003c/span\u003e' +
+            '\u003c/div\u003e' +
+          '\u003c/div\u003e';
+        }
+
+        html += '\u003c/div\u003e\u003c/div\u003e';
+      }
+      app.innerHTML = html;
+    }
+
+    renderCrons(cronsData);
+  }
+
+  // === Cron rendering ===
+  function isCronError(job) {
+    var s = job.state || {};
+    return s.lastRunStatus === 'error' || (s.consecutiveErrors && s.consecutiveErrors > 0);
+  }
+
+  function filterCrons(jobs) {
+    if (!Array.isArray(jobs)) return [];
+    var mode = currentCronFilter.mode;
+    var agent = currentCronFilter.agent;
+    return jobs.filter(function(j) {
+      if (agent && j.agentId !== agent) return false;
+      if (mode === 'errors') return isCronError(j);
+      return true;
+    });
+  }
+
+  function sortCrons(jobs) {
+    return jobs.slice().sort(function(a, b) {
+      var ea = isCronError(a) ? 1 : 0;
+      var eb = isCronError(b) ? 1 : 0;
+      if (eb !== ea) return eb - ea;
+      // Within each group, sort by nextRunAtMs ascending (nulls/undefined last)
+      var sa = a.state || {};
+      var sb = b.state || {};
+      var na = sa.nextRunAtMs, nb = sb.nextRunAtMs;
+      var ha = na != null, hb = nb != null;
+      if (ha && hb) return na - nb;
+      if (ha && !hb) return -1;
+      if (!ha && hb) return 1;
+      // Fall back to name
+      return (a.name || '').localeCompare(b.name || '');
+    });
+  }
+
+  function fmtDuration(ms) {
+    if (ms == null) return '\u2014';
+    var s = Math.floor(ms / 1000);
+    if (s < 1) return ms + 'ms';
+    if (s < 60) return s + 's';
+    var m = Math.floor(s / 60);
+    var rs = s - m * 60;
+    if (m < 60) return rs > 0 ? m + 'm ' + rs + 's' : m + 'm';
+    var h = Math.floor(m / 60);
+    var rm = m - h * 60;
+    return rm > 0 ? h + 'h ' + rm + 'm' : h + 'h';
+  }
+
+  function renderCrons(cronsData) {
+    var section = document.getElementById('cronSection');
+    var jobs = Array.isArray(cronsData) ? cronsData : [];
+    var total = jobs.length;
+    var errCount = 0;
+    for (var i = 0; i < jobs.length; i++) if (isCronError(jobs[i])) errCount++;
+
+    // Build agent list for "By Agent" filter
+    var agentMap = {};
+    for (var k = 0; k < jobs.length; k++) {
+      var aid = jobs[k].agentId || 'unknown';
+      if (!agentMap[aid]) agentMap[aid] = 0;
+      agentMap[aid]++;
+    }
+    var agentIds = Object.keys(agentMap).sort();
+
+    if (total === 0) {
+      section.innerHTML = '';
       return;
     }
 
-    var agents = byAgent.slice().sort(function(a, b) {
-      var ap = agentMaxPct(a.recent || []);
-      var bp = agentMaxPct(b.recent || []);
-      if (bp !== ap) return bp - ap;
-      return (a.agentId || '').localeCompare(b.agentId || '');
-    });
+    var filtered = sortCrons(filterCrons(jobs));
 
     var html = '';
-    for (var i = 0; i < agents.length; i++) {
-      var agent = agents[i];
-      var name = escapeHtml(agent.agentId || 'unknown');
-      var sessions = dedupeSessions(agent.recent || []);
-      var maxPct = agentMaxPct(sessions);
-      var active = agentActiveCount(sessions);
-      var total = agent.count || sessions.length;
-      var lastAge = sessions[0] && sessions[0].age != null ? relAge(sessions[0].age) : '\u2014';
-      var model = sessions[0] && sessions[0].model ? sessions[0].model : '';
-      var isExpanded = !!expandedAgents[name];
-      var colClass = pctColor(maxPct);
-      var bgClass = pctBg(maxPct);
-      var barWidth = maxPct != null ? maxPct + '%' : '0%';
-      var pctText = maxPct != null ? maxPct + '%' : '\u2014';
-      var warningBadge = maxPct >= 80 ? '\u003cspan class="badge"\u003eHIGH\u003c/span\u003e' : '';
+    html += '\u003cdiv class="section-header"\u003e' +
+      '\u003ch2\u003e\u23F0 Cron Jobs\u003c/h2\u003e' +
+      '\u003cspan class="section-count"\u003e' + filtered.length + ' / ' + total + '\u003c/span\u003e' +
+      '\u003c/div\u003e';
 
-      html += '\u003cdiv class="agent-card" data-agent="' + name + '" onclick="toggleAgent(\'' + name + '\')"\u003e' +
-        '\u003cdiv class="agent-header"\u003e' +
-          '\u003cdiv class="agent-top"\u003e' +
-            '\u003cdiv class="agent-name"\u003e\u003cspan class="emoji"\u003e\uD83E\uDD16\u003c/span\u003e ' + name + '\u003c/div\u003e' +
-            '\u003cdiv class="agent-model"\u003e' + escapeHtml(model) + '\u003c/div\u003e' +
-          '\u003c/div\u003e' +
-          '\u003cdiv class="bar-row"\u003e' +
-            '\u003cdiv class="bar-track"\u003e\u003cdiv class="bar-fill ' + bgClass + '" style="width:' + barWidth + '"\u003e\u003c/div\u003e\u003c/div\u003e' +
-            '\u003cdiv class="bar-pct ' + colClass + '"\u003e' + pctText + '\u003c/div\u003e' +
-          '\u003c/div\u003e' +
-          '\u003cdiv class="meta-row"\u003e' +
-            '\u003cspan\u003e' + active + ' active / ' + total + ' sessions \u00b7 Last: ' + lastAge + '\u003c/span\u003e' +
-            warningBadge +
-          '\u003c/div\u003e' +
-          '\u003cdiv class="expand-hint"\u003e' + (isExpanded ? 'Tap to collapse' : 'Tap to expand sessions') + '\u003c/div\u003e' +
-        '\u003c/div\u003e' +
-        '\u003cdiv class="sessions-list ' + (isExpanded ? 'open' : '') + '"\u003e';
-
-      for (var j = 0; j < sessions.length; j++) {
-        var s = sessions[j];
-        var info = parseSessionKey(s.key || '', cronsData);
-        var spct = s.percentUsed != null ? s.percentUsed + '%' : '\u2014';
-        var scol = pctColor(s.percentUsed);
-        var sage = s.age != null ? relAge(s.age) : '\u2014';
-        var tok = (s.totalTokens != null && s.contextTokens != null)
-          ? fmtK(s.totalTokens) + '/' + fmtK(s.contextTokens)
-          : '\u2014';
-        var warn = (s.abortedLastRun || (s.percentUsed != null && s.percentUsed >= 80))
-          ? '\u003cspan class="warn-badge"\u003e!\u003c/span\u003e'
-          : '';
-        html += '\u003cdiv class="session-row"\u003e' +
-          '\u003cdiv class="session-left"\u003e' +
-            '\u003cspan class="session-icon"\u003e' + info.icon + '\u003c/span\u003e' +
-            '\u003cspan class="session-label"\u003e' + escapeHtml(info.label) + warn + '\u003c/span\u003e' +
-          '\u003c/div\u003e' +
-          '\u003cdiv class="session-right"\u003e' +
-            '\u003cspan class="session-pct ' + scol + '"\u003e' + spct + '\u003c/span\u003e' +
-            '\u003cspan class="session-tokens"\u003e' + tok + '\u003c/span\u003e' +
-            '\u003cspan class="session-age"\u003e' + sage + '\u003c/span\u003e' +
-          '\u003c/div\u003e' +
-        '\u003c/div\u003e';
-      }
-
-      html += '\u003c/div\u003e\u003c/div\u003e';
+    // Filter tabs
+    html += '\u003cdiv class="filter-tabs"\u003e' +
+      '\u003cbutton class="filter-tab' + (currentCronFilter.mode === 'all' ? ' active' : '') + '" onclick="setCronFilter(\'all\')"\u003eAll \u003cspan class="tab-count"\u003e' + total + '\u003c/span\u003e\u003c/button\u003e' +
+      '\u003cbutton class="filter-tab errors-tab' + (currentCronFilter.mode === 'errors' ? ' active' : '') + '" onclick="setCronFilter(\'errors\')\"\u003e\u26A0 Errors \u003cspan class="tab-count\"\u003e' + errCount + '\u003c/span\u003e\u003c/button\u003e';
+    for (var a = 0; a < agentIds.length; a++) {
+      var aid2 = agentIds[a];
+      var isActive = currentCronFilter.mode === 'agent' && currentCronFilter.agent === aid2;
+      html += '\u003cbutton class="filter-tab' + (isActive ? ' active' : '') + '" onclick="setCronFilter(\'agent\',\'' + escapeHtml(aid2).replace(/'/g, "\\'") + '\')"\u003e' + escapeHtml(aid2) + ' \u003cspan class="tab-count"\u003e' + agentMap[aid2] + '\u003c/span\u003e\u003c/button\u003e';
     }
-    app.innerHTML = html;
+    html += '\u003c/div\u003e';
+
+    if (filtered.length === 0) {
+      html += '\u003cdiv class="empty-state"\u003eNo jobs match this filter.\u003c/div\u003e';
+    } else {
+      var now = Date.now();
+      for (var i = 0; i < filtered.length; i++) {
+        var job = filtered[i];
+        html += renderCronCard(job, now);
+      }
+    }
+
+    section.innerHTML = html;
+  }
+
+  function renderCronCard(job, now) {
+    var s = job.state || {};
+    var sch = job.schedule || {};
+    var enabled = job.enabled !== false;
+    var lastStatus = s.lastRunStatus;
+    var hasRun = s.lastRunAtMs != null;
+    var isError = isCronError(job);
+    var isOneShot = job.deleteAfterRun === true;
+
+    // Determine status class
+    var statusClass = 'status-ok';
+    var statusLabel = 'OK';
+    if (!enabled) {
+      statusClass = 'status-disabled';
+      statusLabel = 'Disabled';
+    } else if (!hasRun) {
+      statusClass = 'status-never';
+      statusLabel = 'Idle';
+    } else if (isError) {
+      statusClass = 'status-error';
+      statusLabel = 'Error';
+    } else {
+      statusClass = 'status-ok';
+      statusLabel = 'OK';
+    }
+
+    var name = escapeHtml(job.name || 'Unnamed');
+    var agentId = escapeHtml(job.agentId || 'unknown');
+
+    // Schedule
+    var scheduleDesc = escapeHtml(humanSchedule(sch));
+    var scheduleExpr = (sch.kind === 'cron' && sch.expr) ? sch.expr : '';
+
+    // Next run
+    var nextHtml = '';
+    if (s.nextRunAtMs != null) {
+      var diff = s.nextRunAtMs - now;
+      var nextRel = relFuture(diff);
+      var nextClass = diff < 0 ? 'overdue' : (diff < 3600000 ? 'now' : '');
+      nextHtml = '\u003cspan class="cron-cell-value ' + nextClass + '"\u003e' + escapeHtml(nextRel) + '\u003c/span\u003e';
+    } else {
+      nextHtml = '\u003cspan class="cron-cell-value c-muted\"\u003e\u2014\u003c/span\u003e';
+    }
+
+    // Last run
+    var lastHtml = '';
+    if (s.lastRunAtMs != null) {
+      lastHtml = '\u003cspan class="cron-cell-value\"\u003e' + relAge(now - s.lastRunAtMs) + ' ago\u003c/span\u003e';
+    } else {
+      lastHtml = '\u003cspan class="cron-cell-value c-muted\"\u003enever\u003c/span\u003e';
+    }
+
+    // Duration
+    var durHtml = '\u003cspan class="cron-cell-value\"\u003e' + escapeHtml(fmtDuration(s.lastDurationMs)) + '\u003c/span\u003e';
+
+    // Error block
+    var errorHtml = '';
+    if (isError && s.lastError) {
+      var errId = job.id;
+      var expanded = !!expandedCronErrors[errId];
+      var errShort = s.lastError.length > 100 ? s.lastError.substring(0, 100) + '\u2026' : s.lastError;
+      var reason = s.lastErrorReason ? escapeHtml(s.lastErrorReason) : '';
+      var streak = s.consecutiveErrors && s.consecutiveErrors > 1
+        ? '\u003cspan class="err-streak\"\u003e\u26A0 ' + s.consecutiveErrors + ' consecutive errors\u003c/span\u003e'
+        : '';
+      var toggle = s.lastError.length > 100
+        ? '\u003cbutton class="cron-error-toggle" onclick="toggleCronError(\'' + errId + '\')"\u003e' + (expanded ? 'hide full error' : 'show full error') + '\u003c/button\u003e'
+        : '';
+      errorHtml = '\u003cdiv class="cron-error\"\u003e' +
+        (reason ? '\u003cspan class="err-reason\"\u003e' + reason + '\u003c/span\u003e' : '') +
+        escapeHtml(errShort) +
+        (s.lastError.length > 100 ? '\u003cdiv class="cron-error-detail' + (expanded ? ' open' : '') + '"\u003e' + escapeHtml(s.lastError) + '\u003c/div\u003e' : '') +
+        streak +
+        toggle +
+        '\u003c/div\u003e';
+    } else if (s.consecutiveErrors && s.consecutiveErrors > 0) {
+      errorHtml = '\u003cdiv class="cron-error\"\u003e' +
+        '\u003cspan class="err-streak\"\u003e\u26A0 ' + s.consecutiveErrors + ' consecutive errors\u003c/span\u003e' +
+        '\u003c/div\u003e';
+    }
+
+    // Disabled badge
+    var badges = '\u003cdiv class="cron-badges\"\u003e' +
+      '\u003cspan class="status-badge ' + statusClass + '"\u003e\u003cspan class="dot\"\u003e\u003c/span\u003e' + statusLabel + '\u003c/span\u003e';
+    if (!enabled) badges += '\u003cspan class="status-badge disabled\"\u003eDisabled\u003c/span\u003e';
+    if (isOneShot) badges += '\u003cspan class="status-badge never\"\u003eOne-shot\u003c/span\u003e';
+    badges += '\u003c/div\u003e';
+
+    return '\u003cdiv class="cron-card ' + statusClass + '"\u003e' +
+      '\u003cdiv class="cron-body\"\u003e' +
+        '\u003cdiv class="cron-top\"\u003e' +
+          '\u003cdiv class="cron-name\"\u003e' + name + '\u003c/div\u003e' +
+          badges +
+        '\u003c/div\u003e' +
+        '\u003cdiv class="cron-agent-line\"\u003e\uD83E\uDD16 \u003cspan class="agent-tag\"\u003e' + agentId + '\u003c/span\u003e' +
+          (scheduleExpr ? ' \u00b7 \u003cspan style="font-family:monospace;color:var(--muted);font-size:11px;"\u003e' + escapeHtml(scheduleExpr) + '\u003c/span\u003e' : '') +
+        '\u003c/div\u003e' +
+        '\u003cdiv class="cron-grid\"\u003e' +
+          '\u003cdiv class="cron-cell\"\u003e\u003cdiv class="cron-cell-label\"\u003eSchedule\u003c/div\u003e\u003cdiv class="cron-cell-value\"\u003e' + scheduleDesc + '\u003c/div\u003e\u003c/div\u003e' +
+          '\u003cdiv class="cron-cell\"\u003e\u003cdiv class="cron-cell-label\"\u003eNext run\u003c/div\u003e' + nextHtml + '\u003c/div\u003e' +
+          '\u003cdiv class="cron-cell\"\u003e\u003cdiv class="cron-cell-label\"\u003eLast run\u003c/div\u003e' + lastHtml + '\u003c/div\u003e' +
+          '\u003cdiv class="cron-cell\"\u003e\u003cdiv class="cron-cell-label\"\u003eDuration\u003c/div\u003e' + durHtml + '\u003c/div\u003e' +
+        '\u003c/div\u003e' +
+        errorHtml +
+      '\u003c/div\u003e' +
+    '\u003c/div\u003e';
   }
 
   var isRefreshing = false;
@@ -485,6 +1111,18 @@
   window.toggleAgent = function(name) {
     expandedAgents[name] = !expandedAgents[name];
     if (lastStatusData) render(lastStatusData, lastCronsData);
+  };
+  window.setCronFilter = function(mode, agent) {
+    if (mode === 'agent') {
+      currentCronFilter = { mode: 'agent', agent: agent || null };
+    } else {
+      currentCronFilter = { mode: mode, agent: null };
+    }
+    if (lastCronsData) renderCrons(lastCronsData);
+  };
+  window.toggleCronError = function(id) {
+    expandedCronErrors[id] = !expandedCronErrors[id];
+    if (lastCronsData) renderCrons(lastCronsData);
   };
 
   async function load(force) {

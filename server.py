@@ -50,33 +50,28 @@ def get_status(force=False):
 
 
 def get_crons():
-    """Run openclaw cron list and parse table output."""
+    """Run openclaw cron list --json and return parsed job data."""
     global _crons_cache
     data, ts = _crons_cache
     now = time.time()
     if data is not None and (now - ts) < 60:
         return data
-    lookup = {}
     try:
         result = subprocess.run(
-            ["openclaw", "cron", "list"],
+            ["openclaw", "cron", "list", "--json"],
             capture_output=True,
             text=True,
             timeout=15,
         )
         if result.returncode == 0:
-            lines = result.stdout.strip().splitlines()
-            # Skip header line (ID  Name  Schedule...)
-            for line in lines[1:]:
-                parts = line.split(None, 2)
-                if len(parts) >= 2:
-                    cron_id = parts[0]
-                    name = parts[1]
-                    lookup[cron_id] = name
+            parsed = json.loads(result.stdout)
+            data = parsed.get("jobs", [])
+        else:
+            data = []
     except Exception:
-        pass
-    _crons_cache = (lookup, now)
-    return lookup
+        data = []
+    _crons_cache = (data, now)
+    return data
 
 
 class Handler(http.server.BaseHTTPRequestHandler):
