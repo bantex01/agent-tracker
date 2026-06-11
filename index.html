@@ -86,6 +86,75 @@
     color: var(--muted);
   }
   .pill strong { color: var(--text); }
+
+  /* === Memory Card === */
+  .memory-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 10px;
+    padding: 14px 16px;
+  }
+  .memory-card.error {
+    opacity: 0.6;
+    border-color: var(--border);
+  }
+  .memory-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .memory-title {
+    font-weight: 700;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .memory-free {
+    font-weight: 700;
+    font-size: 16px;
+  }
+  .memory-error {
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .memory-pills {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .memory-pill {
+    background: var(--bar-bg);
+    border-radius: 8px;
+    padding: 8px 10px;
+    text-align: center;
+  }
+  .memory-pill-label {
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    font-weight: 600;
+    margin-bottom: 2px;
+  }
+  .memory-pill-value {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .memory-ollama {
+    margin-top: 10px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  @media (max-width: 480px) {
+    .memory-pills {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
   .agent-card {
     background: var(--card);
     border: 1px solid var(--border);
@@ -524,6 +593,7 @@
 </header>
 
 <div class="summary-pills" id="summaryPills"></div>
+<div id="memoryCard"></div>
 <div id="app"></div>
 <div id="cronSection"></div>
 
@@ -535,6 +605,7 @@
   var expandedCronErrors = {};
   var lastStatusData = null;
   var lastCronsData = null;
+  var lastMemData = null;
   var currentCronFilter = { mode: 'all', agent: null };
 
   function fmtK(n) {
@@ -775,6 +846,78 @@
       .replace(/</g, '\u0026lt;')
       .replace(/>/g, '\u0026gt;')
       .replace(/"/g, '\u0026quot;');
+  }
+
+  function renderMemoryCard(data) {
+    var card = document.getElementById('memoryCard');
+    if (!card) return;
+    if (!data || data.error) {
+      card.innerHTML = '\u003cdiv class="memory-card error"\u003e' +
+        '\u003cdiv class="memory-header"\u003e' +
+          '\u003cspan class="memory-title"\u003e🖥️ mm2\u003c/span\u003e' +
+          '\u003cspan class="memory-error"\u003econnection error\u003c/span\u003e' +
+        '\u003c/div\u003e' +
+      '\u003c/div\u003e';
+      return;
+    }
+    var total = data.totalBytes || 17179869184;
+    var pageSize = data.pageSize || 16384;
+    var freePct = data.freePercent != null ? data.freePercent : 0;
+    var freeBytes = (data.pages && data.pages.free || 0) * pageSize;
+    var usedBytes = total - freeBytes;
+    var usedGB = usedBytes / 1e9;
+    var totalGB = total / 1e9;
+    var barPct = total > 0 ? (usedBytes / total * 100) : 0;
+
+    var freeColor = freePct > 50 ? 'c-green' : (freePct >= 25 ? 'c-amber' : 'c-red');
+
+    var swapGB = data.swapGB || 0;
+    var swapColor = swapGB > 4 ? 'c-red' : (swapGB > 2 ? 'c-amber' : 'c-muted');
+    var swapWarn = swapGB > 4 ? ' ⚠️ HIGH' : '';
+
+    var compressedGB = ((data.pages && data.pages.compressed || 0) * pageSize) / 1e9;
+    var activeGB = ((data.pages && data.pages.active || 0) * pageSize) / 1e9;
+    var wiredGB = ((data.pages && data.pages.wired || 0) * pageSize) / 1e9;
+
+    var ollama = data.ollama || null;
+    var ollamaLine = '';
+    if (ollama && ollama.model && ollama.model !== 'none') {
+      ollamaLine = '\u003cdiv class="memory-ollama"\u003eOllama: ' + escapeHtml(ollama.model) +
+        (ollama.vramGB ? ' (' + ollama.vramGB.toFixed(1) + ' GB VRAM)' : '') +
+        '\u003c/div\u003e';
+    } else if (ollama && ollama.model === 'none') {
+      ollamaLine = '\u003cdiv class="memory-ollama"\u003eOllama: idle\u003c/div\u003e';
+    }
+
+    card.innerHTML = '\u003cdiv class="memory-card"\u003e' +
+      '\u003cdiv class="memory-header"\u003e' +
+        '\u003cspan class="memory-title"\u003e🖥️ mm2 Memory\u003c/span\u003e' +
+        '\u003cspan class="memory-free ' + freeColor + '"\u003e' + freePct + '% free\u003c/span\u003e' +
+      '\u003c/div\u003e' +
+      '\u003cdiv class="bar-row" style="margin-top:8px;"\u003e' +
+        '\u003cdiv class="bar-track"\u003e\u003cdiv class="bar-fill ' + pctBg(barPct) + '" style="width:' + barPct.toFixed(1) + '%"\u003e\u003c/div\u003e\u003c/div\u003e' +
+        '\u003cdiv class="bar-pct"\u003e' + usedGB.toFixed(1) + '/' + totalGB.toFixed(0) + ' GB\u003c/div\u003e' +
+      '\u003c/div\u003e' +
+      '\u003cdiv class="memory-pills"\u003e' +
+        '\u003cdiv class="memory-pill"\u003e' +
+          '\u003cdiv class="memory-pill-label"\u003eSwap\u003c/div\u003e' +
+          '\u003cdiv class="memory-pill-value ' + swapColor + '"\u003e' + swapGB.toFixed(1) + ' GB' + swapWarn + '\u003c/div\u003e' +
+        '\u003c/div\u003e' +
+        '\u003cdiv class="memory-pill"\u003e' +
+          '\u003cdiv class="memory-pill-label"\u003eCompressed\u003c/div\u003e' +
+          '\u003cdiv class="memory-pill-value"\u003e' + compressedGB.toFixed(1) + ' GB\u003c/div\u003e' +
+        '\u003c/div\u003e' +
+        '\u003cdiv class="memory-pill"\u003e' +
+          '\u003cdiv class="memory-pill-label"\u003eActive\u003c/div\u003e' +
+          '\u003cdiv class="memory-pill-value"\u003e' + activeGB.toFixed(1) + ' GB\u003c/div\u003e' +
+        '\u003c/div\u003e' +
+        '\u003cdiv class="memory-pill"\u003e' +
+          '\u003cdiv class="memory-pill-label"\u003eWired\u003c/div\u003e' +
+          '\u003cdiv class="memory-pill-value"\u003e' + wiredGB.toFixed(1) + ' GB\u003c/div\u003e' +
+        '\u003c/div\u003e' +
+      '\u003c/div\u003e' +
+      ollamaLine +
+    '\u003c/div\u003e';
   }
 
   // Build lookup map for agent session labels: { cronId: name }
@@ -1146,10 +1289,18 @@
     } catch (e) {
       document.getElementById('app').innerHTML =
         '\u003cdiv class="error-banner"\u003eFailed to load: ' + escapeHtml(e.message) + '\u003c/div\u003e';
-    } finally {
-      isRefreshing = false;
-      if (icon) icon.classList.remove('spin');
     }
+    // Fetch mm2 memory separately so it never blocks the main UI
+    try {
+      var memRes = await fetch('/api/mm2-memory');
+      var memData = await memRes.json();
+      lastMemData = memData;
+      renderMemoryCard(memData);
+    } catch (e) {
+      renderMemoryCard({ error: e.message });
+    }
+    isRefreshing = false;
+    if (icon) icon.classList.remove('spin');
   }
 
   // Initial load
