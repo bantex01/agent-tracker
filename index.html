@@ -578,6 +578,74 @@
     padding: 0;
     font-family: inherit;
   }
+
+  /* Clickable cron card */
+  .cron-card.expandable { cursor: pointer; }
+  .cron-card.expandable:hover { background: var(--card-hover); }
+  .cron-card.status-error.expandable:hover { background: rgba(255,71,87,0.10); }
+  .cron-caret {
+    display: inline-block;
+    font-size: 11px;
+    color: var(--muted);
+    margin-right: 6px;
+    transition: transform 0.15s ease;
+    user-select: none;
+  }
+  .cron-card.expanded .cron-caret { transform: rotate(0deg); }
+
+  /* Expanded detail panel */
+  .cron-detail {
+    display: none;
+    border-top: 1px solid var(--border);
+    padding: 12px 14px;
+    background: rgba(0,0,0,0.18);
+    margin: 0;
+  }
+  .cron-detail.open { display: block; }
+  .cron-detail-section {
+    margin-bottom: 10px;
+  }
+  .cron-detail-section:last-child { margin-bottom: 0; }
+  .cron-detail-label {
+    color: var(--muted);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .cron-prompt {
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-size: 12px;
+    max-height: 200px;
+    overflow-y: auto;
+    background: var(--bar-bg);
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin: 0;
+    color: var(--text);
+    font-family: 'SF Mono', Menlo, Monaco, 'Courier New', monospace;
+    line-height: 1.5;
+  }
+  .cron-prompt-toggle {
+    display: inline-block;
+    margin-top: 6px;
+    color: var(--muted);
+    font-size: 11px;
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    text-decoration: underline;
+    font-family: inherit;
+  }
+  .cron-prompt-toggle:hover { color: var(--text); }
+  .cron-empty {
+    font-size: 11px;
+    color: var(--muted);
+    font-style: italic;
+  }
 </style>
 </head>
 <body>
@@ -603,6 +671,7 @@
   var pollTimer = null;
   var expandedAgents = {};
   var expandedCronErrors = {};
+  var expandedCrons = {};
   var lastStatusData = null;
   var lastCronsData = null;
   var lastMemData = null;
@@ -1169,6 +1238,8 @@
 
     var name = escapeHtml(job.name || 'Unnamed');
     var agentId = escapeHtml(job.agentId || 'unknown');
+    var cronId = job.id;
+    var cardExpanded = !!expandedCrons[cronId];
 
     // Schedule
     var scheduleDesc = escapeHtml(humanSchedule(sch));
@@ -1207,7 +1278,7 @@
         ? '\u003cspan class="err-streak\"\u003e\u26A0 ' + s.consecutiveErrors + ' consecutive errors\u003c/span\u003e'
         : '';
       var toggle = s.lastError.length > 100
-        ? '\u003cbutton class="cron-error-toggle" onclick="toggleCronError(\'' + errId + '\')"\u003e' + (expanded ? 'hide full error' : 'show full error') + '\u003c/button\u003e'
+        ? '\u003cbutton class="cron-error-toggle" onclick="event.stopPropagation();toggleCronError(\'' + errId + '\')"\u003e' + (expanded ? 'hide full error' : 'show full error') + '\u003c/button\u003e'
         : '';
       errorHtml = '\u003cdiv class="cron-error\"\u003e' +
         (reason ? '\u003cspan class="err-reason\"\u003e' + reason + '\u003c/span\u003e' : '') +
@@ -1229,10 +1300,14 @@
     if (isOneShot) badges += '\u003cspan class="status-badge never\"\u003eOne-shot\u003c/span\u003e';
     badges += '\u003c/div\u003e';
 
-    return '\u003cdiv class="cron-card ' + statusClass + '"\u003e' +
+    // Build detail panel
+    var detailHtml = buildCronDetail(job, cardExpanded);
+
+    var cardClasses = 'cron-card ' + statusClass + ' expandable' + (cardExpanded ? ' expanded' : '');
+    return '\u003cdiv class="' + cardClasses + '" data-cron-id="' + escapeHtml(cronId) + '" onclick="toggleCronCard(\'' + cronId.replace(/'/g, "\\'") + '\')"\u003e' +
       '\u003cdiv class="cron-body\"\u003e' +
         '\u003cdiv class="cron-top\"\u003e' +
-          '\u003cdiv class="cron-name\"\u003e' + name + '\u003c/div\u003e' +
+          '\u003cdiv class="cron-name\"\u003e\u003cspan class="cron-caret\"\u003e' + (cardExpanded ? '▲' : '▼') + '\u003c/span\u003e' + name + '\u003c/div\u003e' +
           badges +
         '\u003c/div\u003e' +
         '\u003cdiv class="cron-agent-line\"\u003e\uD83E\uDD16 \u003cspan class="agent-tag\"\u003e' + agentId + '\u003c/span\u003e' +
@@ -1246,7 +1321,89 @@
         '\u003c/div\u003e' +
         errorHtml +
       '\u003c/div\u003e' +
+      detailHtml +
     '\u003c/div\u003e';
+  }
+
+  function buildCronDetail(job, cardExpanded) {
+    var payload = job.payload || {};
+    var delivery = job.delivery || null;
+    var promptText = payload.message || '';
+    var PROMPT_LIMIT = 500;
+    var promptId = 'cron-prompt-' + job.id;
+    var isLong = promptText.length > PROMPT_LIMIT;
+
+    // Section 1: Prompt
+    var promptHtml = '';
+    if (promptText) {
+      // Truncate if long and not already expanded past 500 in the toggle
+      var displayText = promptText;
+      var showToggle = isLong;
+      promptHtml =
+        '\u003cdiv class="cron-detail-section\"\u003e' +
+          '\u003cdiv class="cron-detail-label\"\u003ePrompt\u003c/div\u003e' +
+          '\u003cpre class="cron-prompt" id="' + promptId + '" data-full="' + escapeHtml(promptText) + '" data-truncated="' + escapeHtml(promptText.substring(0, PROMPT_LIMIT)) + '\" data-expanded=\"0\"\u003e' + escapeHtml(promptText.substring(0, PROMPT_LIMIT)) + (isLong ? '\u2026' : '') + '\u003c/pre\u003e' +
+          (showToggle ? '\u003cbutton class="cron-prompt-toggle" onclick="event.stopPropagation();toggleCronPrompt(\'' + job.id + '\')\"\u003eShow more\u003c/button\u003e' : '') +
+        '\u003c/div\u003e';
+    } else {
+      promptHtml =
+        '\u003cdiv class="cron-detail-section\"\u003e' +
+          '\u003cdiv class="cron-detail-label\"\u003ePrompt\u003c/div\u003e' +
+          '\u003cdiv class="cron-empty\"\u003eNo prompt set\u003c/div\u003e' +
+        '\u003c/div\u003e';
+    }
+
+    // Section 2: Delivery
+    var deliveryHtml = '';
+    var dMode = delivery ? (delivery.mode != null ? delivery.mode : '\u2014') : null;
+    var dChannel = delivery ? (delivery.channel != null ? delivery.channel : '\u2014') : null;
+    var dTo = delivery ? (delivery.to != null ? delivery.to : '\u2014') : null;
+    var dAccount = delivery ? (delivery.accountId != null ? delivery.accountId : '\u2014') : null;
+    if (delivery && (dMode !== '\u2014' || dChannel !== '\u2014' || dTo !== '\u2014' || dAccount !== '\u2014')) {
+      deliveryHtml =
+        '\u003cdiv class="cron-detail-section\"\u003e' +
+          '\u003cdiv class="cron-detail-label\"\u003eDelivery\u003c/div\u003e' +
+          '\u003cdiv class="cron-grid\"\u003e' +
+            '\u003cdiv class="cron-cell\"\u003e\u003cdiv class="cron-cell-label\"\u003eMode\u003c/div\u003e\u003cdiv class="cron-cell-value\"\u003e' + escapeHtml(String(dMode)) + '\u003c/div\u003e\u003c/div\u003e' +
+            '\u003cdiv class="cron-cell\"\u003e\u003cdiv class="cron-cell-label\"\u003eChannel\u003c/div\u003e\u003cdiv class="cron-cell-value\"\u003e' + escapeHtml(String(dChannel)) + '\u003c/div\u003e\u003c/div\u003e' +
+            '\u003cdiv class="cron-cell\"\u003e\u003cdiv class=\"cron-cell-label\"\u003eTo\u003c/div\u003e\u003cdiv class="cron-cell-value\"\u003e' + escapeHtml(String(dTo)) + '\u003c/div\u003e\u003c/div\u003e' +
+            '\u003cdiv class="cron-cell\"\u003e\u003cdiv class="cron-cell-label\"\u003eAccount\u003c/div\u003e\u003cdiv class="cron-cell-value\"\u003e' + escapeHtml(String(dAccount)) + '\u003c/div\u003e\u003c/div\u003e' +
+          '\u003c/div\u003e' +
+        '\u003c/div\u003e';
+    } else {
+      deliveryHtml =
+        '\u003cdiv class="cron-detail-section\"\u003e' +
+          '\u003cdiv class="cron-detail-label\"\u003eDelivery\u003c/div\u003e' +
+          '\u003cdiv class="cron-empty\"\u003eNo delivery configured\u003c/div\u003e' +
+        '\u003c/div\u003e';
+    }
+
+    // Section 3: Payload details
+    var thinkingVal = payload.thinking != null ? payload.thinking : '\u2014';
+    var lightCtxVal = payload.lightContext === true ? 'true' : (payload.lightContext === false ? 'false' : '\u2014');
+    var sessionTargetVal = job.sessionTarget != null ? job.sessionTarget : '\u2014';
+    var oneShotVal = job.deleteAfterRun === true ? 'true (one-shot)' : (job.deleteAfterRun === false ? 'false' : '\u2014');
+    var toolsAllowVal = Array.isArray(payload.toolsAllow) && payload.toolsAllow.length > 0
+      ? payload.toolsAllow.join(', ')
+      : '\u2014';
+    var wakeModeVal = job.wakeMode != null ? job.wakeMode : '\u2014';
+    var timeoutVal = payload.timeoutSeconds != null ? payload.timeoutSeconds + 's' : '\u2014';
+
+    var payloadHtml =
+      '\u003cdiv class="cron-detail-section\"\u003e' +
+        '\u003cdiv class="cron-detail-label\"\u003ePayload\u003c/div\u003e' +
+        '\u003cdiv class="cron-grid\"\u003e' +
+          '\u003cdiv class="cron-cell\"\u003e\u003cdiv class="cron-cell-label\"\u003eThinking\u003c/div\u003e\u003cdiv class="cron-cell-value\"\u003e' + escapeHtml(String(thinkingVal)) + '\u003c/div\u003e\u003c/div\u003e' +
+          '\u003cdiv class="cron-cell\"\u003e\u003cdiv class="cron-cell-label\"\u003eLight ctx\u003c/div\u003e\u003cdiv class="cron-cell-value\"\u003e' + escapeHtml(String(lightCtxVal)) + '\u003c/div\u003e\u003c/div\u003e' +
+          '\u003cdiv class="cron-cell\"\u003e\u003cdiv class="cron-cell-label\"\u003eSession\u003c/div\u003e\u003cdiv class="cron-cell-value\"\u003e' + escapeHtml(String(sessionTargetVal)) + '\u003c/div\u003e\u003c/div\u003e' +
+          '\u003cdiv class="cron-cell\"\u003e\u003cdiv class="cron-cell-label\"\u003eOne-shot\u003c/div\u003e\u003cdiv class="cron-cell-value\"\u003e' + escapeHtml(String(oneShotVal)) + '\u003c/div\u003e\u003c/div\u003e' +
+          '\u003cdiv class="cron-cell\"\u003e\u003cdiv class=\"cron-cell-label\"\u003eWake\u003c/div\u003e\u003cdiv class="cron-cell-value\"\u003e' + escapeHtml(String(wakeModeVal)) + '\u003c/div\u003e\u003c/div\u003e' +
+          '\u003cdiv class="cron-cell\"\u003e\u003cdiv class="cron-cell-label\"\u003eTimeout\u003c/div\u003e\u003cdiv class="cron-cell-value\"\u003e' + escapeHtml(String(timeoutVal)) + '\u003c/div\u003e\u003c/div\u003e' +
+          '\u003cdiv class=\"cron-cell\" style="grid-column:1 / -1;\"\u003e\u003cdiv class="cron-cell-label\"\u003eTools allow\u003c/div\u003e\u003cdiv class="cron-cell-value\" style="font-family:monospace;font-size:11px;word-break:break-all;\"\u003e' + escapeHtml(toolsAllowVal) + '\u003c/div\u003e\u003c/div\u003e' +
+        '\u003c/div\u003e' +
+      '\u003c/div\u003e';
+
+    return '\u003cdiv class="cron-detail' + (cardExpanded ? ' open' : '') + '\"\u003e' + promptHtml + deliveryHtml + payloadHtml + '\u003c/div\u003e';
   }
 
   var isRefreshing = false;
@@ -1266,6 +1423,25 @@
   window.toggleCronError = function(id) {
     expandedCronErrors[id] = !expandedCronErrors[id];
     if (lastCronsData) renderCrons(lastCronsData);
+  };
+  window.toggleCronCard = function(id) {
+    expandedCrons[id] = !expandedCrons[id];
+    if (lastCronsData) renderCrons(lastCronsData);
+  };
+  window.toggleCronPrompt = function(id) {
+    var el = document.getElementById('cron-prompt-' + id);
+    if (!el) return;
+    var btn = el.parentNode.querySelector('.cron-prompt-toggle');
+    var isExpanded = el.getAttribute('data-expanded') === '1';
+    if (isExpanded) {
+      el.textContent = el.getAttribute('data-truncated') + '\u2026';
+      el.setAttribute('data-expanded', '0');
+      if (btn) btn.textContent = 'Show more';
+    } else {
+      el.textContent = el.getAttribute('data-full');
+      el.setAttribute('data-expanded', '1');
+      if (btn) btn.textContent = 'Show less';
+    }
   };
 
   async function load(force) {
